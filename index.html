@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظم جدول البكالوريا المصرية الذكي</title>
+    <!-- مكتبة التحويل لصورة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-sports: #f59e0b;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.25s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* الشاشة الترحيبية */
+        #welcome-screen {
+            position: fixed;
+            inset: 0;
+            background: #0f172a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px 30px;
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        /* الكارت الرئيسي */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-top: 0;
+            color: #fff;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 15px;
+            color: #cbd5e1;
+        }
+
+        select, input, button {
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: #0f172a;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        input:disabled {
+            background-color: rgba(15, 23, 42, 0.4);
+            border-color: rgba(255, 255, 255, 0.05);
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-hover));
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .hidden { display: none !important; }
+
+        /* صندوق الإدخال التفاعلي */
+        .lessons-box {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .sports-box {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px dashed rgba(245, 158, 11, 0.3);
+        }
+
+        .lesson-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .lesson-input-row select, .lesson-input-row input {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        /* الجدول للتصدير */
+        .schedule-wrapper {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 2px solid #e2e8f0;
+            padding: 12px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        th { background-color: #f8fafc; color: #1e293b; font-size: 16px; }
+
+        .subjects-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .badges-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .subject-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        select.table-select, input.table-input {
+            flex: 1;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .btn-add {
+            background: transparent;
+            color: var(--accent-primary);
+            border: 1px dashed var(--accent-primary);
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .btn-add:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-remove {
+            background: var(--accent-danger);
+            color: white;
+            border: none;
+            padding: 0 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* كروت الصورة */
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #312e81;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            border: 1px solid #a5b4fc;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .badge-sports {
+            background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+            color: #78350f !important;
+            border-color: #fcd34d !important;
+        }
+
+        .badge-lesson {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8) !important;
+            color: #831843 !important;
+            border-color: #f9a8d4 !important;
+        }
+
+        .empty-day {
+            color: #94a3b8;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. الشاشة الترحيبية -->
+<div id="welcome-screen">
+    <div class="welcome-card">
+        <div style="font-size: 45px; margin-bottom: 10px;">🎯</div>
+        <div class="welcome-title">منظم البكالوريا الذكي</div>
+        <p style="color: var(--text-sub); line-height: 1.6; margin-bottom: 25px;">
+            نظّم دروسك، تمارينك الرياضية، وموادك الدراسية في جدول أسبوعي متكامل بدون تضارب.
+        </p>
+        <button class="btn-primary" style="width: 100%;" onclick="startApp()">ابدأ الآن ✨</button>
+    </div>
+</div>
+
+<!-- 2. التطبيق الرئيسي -->
+<div class="container hidden" id="main-app">
+    
+    <!-- خطوة 1: الاختيار والمواعيد الخارجية -->
+    <div id="step-1" class="fade-in">
+        <h1>إعداد خطتك الدراسية والرياضية</h1>
+        <div class="subtitle">حدد مسارك ومواعيد دروسك وتمارينك ليتم تنظيم جدولك تلقائياً</div>
+
+        <div class="form-group">
+            <label>المسار التعليمي:</label>
+            <select id="track-select" onchange="updateSpecialties()">
+                <option value="">-- اختر المسار --</option>
+                <option value="medical">🩺 مسار الطب وعلوم الحياة</option>
+                <option value="engineering">💻 مسار الهندسة وعلوم الحاسب</option>
+                <option value="arts">🎨 مسار الآداب والفنون</option>
+                <option value="business">📊 مسار الأعمال</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>مادة التخصص:</label>
+            <select id="specialty-select">
+                <option value="">-- اختر المسار أولاً --</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>نظام الدروس الخارجي:</label>
+            <select id="study-type-select">
+                <option value="both">🌐 🏢 سنتر + أونلاين (نظام مدمج)</option>
+                <option value="center">🏢 دروس سنتر فقط</option>
+                <option value="online">🌐 دروس أونلاين فقط</option>
+            </select>
+        </div>
+
+        <!-- إضافة مواعيد الدروس الثابتة -->
+        <div class="lessons-box">
+            <label style="color: #6366f1;">📍 إضافة مواعيد الدروس والسناتر الثابتة:</label>
+            <div id="fixed-lessons-list"></div>
+            <button class="btn-add" style="margin-top: 10px;" onclick="addFixedLessonInput()">+ إضافة موعد درس (يوم / مادة / وقت)</button>
+        </div>
+
+        <!-- إضافة مواعيد الرياضة والتمارين -->
+        <div class="form-group">
+            <label>هل تمارس الرياضة / تمارين؟</label>
+            <select id="has-sports-select" onchange="toggleSportsSection(this.value)">
+                <option value="no">❌ لا أمارس رياضة حالياً</option>
+                <option value="yes">⚽ نعم، لدي تمارين رياضة</option>
+            </select>
+        </div>
+
+        <div class="lessons-box sports-box hidden" id="sports-container">
+            <label style="color: #f59e0b;">⚽ إضافة مواعيد التمرين والرياضة:</label>
+            <div id="sports-list"></div>
+            <button class="btn-add" style="margin-top: 10px; border-color: #f59e0b; color: #f59e0b;" onclick="addSportsInput()">+ إضافة موعد تمرين (يوم / اسم الرياضة / الوقت)</button>
+        </div>
+
+        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="goToStep2()">الانتقال لإنشاء الجدول 🚀</button>
+    </div>
+
+    <!-- خطوة 2: الجدول -->
+    <div id="step-2" class="hidden">
+        <h2>جدولك الأسبوعي المفصل</h2>
+        <div class="subtitle">قم بإضافة موادك يدوياً أو اضغط زر التوليد الذكي لملء الجدول تلقائياً</div>
+
+        <div class="schedule-wrapper" id="capture-area">
+            <h3 style="text-align: center; color: #1e293b; margin-top:0; margin-bottom: 15px; font-size: 22px;" id="schedule-header">جدول الدراسة والدروس الأسبوعي</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 22%;">اليوم</th>
+                        <th style="width: 78%;">الجدول المنسق (دروس / مذاكرة / رياضة)</th>
+                    </tr>
+                </thead>
+                <tbody id="schedule-body">
+                    <!-- يكتمل بواسطة الـ JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 25px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button onclick="downloadImage()" style="flex: 2; background-color: var(--accent-success);" class="btn-primary">تحميل الجدول كصورة 📸</button>
+            <button onclick="smartAutoGenerate()" style="flex: 1.5; background-color: var(--accent-sports);" class="btn-primary">توليد الجدول الذكي 🧠</button>
+            <button onclick="resetForm()" style="flex: 1; background-color: var(--accent-danger);" class="btn-primary">إعادة الاختيار 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const commonBasics = ["اللغة العربية", "اللغة الأجنبية الأولى", "التاريخ المصري"];
+    const days = ["السبت", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+
+    const trackData = {
+        medical: { title: "مسار الطب وعلوم الحياة", basics: commonBasics, specialties: ["الفيزياء", "الرياضيات"] },
+        engineering: { title: "مسار الهندسة وعلوم الحاسب", basics: commonBasics, specialties: ["الكيمياء", "البرمجة"] },
+        arts: { title: "مسار الآداب والفنون", basics: commonBasics, specialties: ["علم النفس", "اللغة الأجنبية الثانية"] },
+        business: { title: "مسار الأعمال", basics: commonBasics, specialties: ["المحاسبة", "إدارة الأعمال"] }
+    };
+
+    let selectedSubjects = [];
+
+    function startApp() {
+        document.getElementById("welcome-screen").style.opacity = "0";
+        setTimeout(() => {
+            document.getElementById("welcome-screen").classList.add("hidden");
+            document.getElementById("main-app").classList.remove("hidden");
+            if(document.getElementById("fixed-lessons-list").children.length === 0) {
+                addFixedLessonInput();
+            }
+        }, 250);
+    }
+
+    function updateSpecialties() {
+        const track = document.getElementById("track-select").value;
+        const specSelect = document.getElementById("specialty-select");
+        specSelect.innerHTML = '<option value="">-- اختر مادة التخصص --</option>';
+
+        if (track && trackData[track]) {
+            trackData[track].specialties.forEach(spec => {
+                const opt = document.createElement("option");
+                opt.value = spec;
+                opt.textContent = spec;
+                specSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function addFixedLessonInput() {
+        const container = document.getElementById("fixed-lessons-list");
+        const div = document.createElement("div");
+        div.className = "lesson-input-row";
+        
+        let daysOptions = days.map(d => `<option value="${d}">${d}</option>`).join("");
+        
+        div.innerHTML = `
+            <select class="lesson-day">${daysOptions}</select>
+            <input type="text" class="lesson-name" placeholder="اسم المادة (مثال: فيزياء)">
+            <select class="lesson-type" onchange="toggleTimeInput(this)">
+                <option value="🏢 سنتر">🏢 سنتر</option>
+                <option value="🌐 أونلاين">🌐 أونلاين</option>
+            </select>
+            <input type="text" class="lesson-time" placeholder="الوقت (مثال: 4 مساءً)">
+            <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+        `;
+        container.appendChild(div);
+    }
+
+    function toggleTimeInput(selectElem) {
+        const timeInput = selectElem.parentElement.querySelector(".lesson-time");
+        if (selectElem.value === "🌐 أونلاين") {
+            timeInput.value = "";
+            timeInput.placeholder = "(مسجل - بدون وقت)";
+            timeInput.disabled = true;
+        } else {
+            timeInput.placeholder = "الوقت (مثال: 4 مساءً)";
+            timeInput.disabled = false;
+        }
+    }
+
+    function toggleSportsSection(value) {
+        const sportsContainer = document.getElementById("sports-container");
+        if (value === "yes") {
+            sportsContainer.classList.remove("hidden");
+            if (document.getElementById("sports-list").children.length === 0) {
+                addSportsInput();
+            }
+        } else {
+            sportsContainer.classList.add("hidden");
+        }
+    }
+
+    function addSportsInput() {
+        const container = document.getElementById("sports-list");
+        const div = document.createElement("div");
+        div.className = "lesson-input-row";
+        
+        let daysOptions = days.map(d => `<option value="${d}">${d}</option>`).join("");
+        
+        div.innerHTML = `
+            <select class="sports-day">${daysOptions}</select>
+            <input type="text" class="sports-name" placeholder="نوع الرياضة (مثال: جيم / كرة قدم)">
+            <input type="text" class="sports-time" placeholder="الوقت (مثال: 7 مساءً)">
+            <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+        `;
+        container.appendChild(div);
+    }
+
+    function createSubjectDropdown() {
+        let optionsHtml = `<option value="">-- اختر مادة / نشاط --</option>`;
+        optionsHtml += `<option value="⚽ تمارين رياضية / تدريب" style="font-weight:bold; color:#d97706;">⚽ تمارين رياضية / تدريب</option>`;
+        optionsHtml += `<option disabled>-------------------</option>`;
+        selectedSubjects.forEach(sub => {
+            optionsHtml += `<option value="📚 مذاكرة ${sub}">📚 مذاكرة ${sub}</option>`;
+        });
+        return `<select class="table-select">${optionsHtml}</select>`;
+    }
+
+    function goToStep2() {
+        const track = document.getElementById("track-select").value;
+        const specialty = document.getElementById("specialty-select").value;
+
+        if (!track || !specialty) {
+            alert("برجاء اختيار المسار ومادة التخصص أولاً!");
+            return;
+        }
+
+        selectedSubjects = [...trackData[track].basics, specialty];
+        document.getElementById("schedule-header").textContent = `جدول (${trackData[track].title})`;
+
+        buildUserManualTable();
+
+        document.getElementById("step-1").classList.add("hidden");
+        document.getElementById("step-2").classList.remove("hidden");
+    }
+
+    function buildUserManualTable() {
+        const tbody = document.getElementById("schedule-body");
+        tbody.innerHTML = "";
+
+        const itemsByDay = {};
+        days.forEach(d => itemsByDay[d] = []);
+
+        // جمع الدروس الثابتة
+        const fixedRows = document.querySelectorAll("#fixed-lessons-list .lesson-input-row");
+        fixedRows.forEach(row => {
+            const d = row.querySelector(".lesson-day").value;
+            const name = row.querySelector(".lesson-name").value.trim();
+            const type = row.querySelector(".lesson-type").value;
+            const time = row.querySelector(".lesson-time").value.trim();
+
+            if (name) {
+                let text = `📍 درس ${name} (${type})`;
+                if (type.includes("سنتر") && time) {
+                    text += ` - ${time}`;
+                }
+                itemsByDay[d].push(text);
+            }
+        });
+
+        // جمع التمارين الرياضية إذا كانت مفعّلة
+        if (document.getElementById("has-sports-select").value === "yes") {
+            const sportsRows = document.querySelectorAll("#sports-list .lesson-input-row");
+            sportsRows.forEach(row => {
+                const d = row.querySelector(".sports-day").value;
+                const name = row.querySelector(".sports-name").value.trim() || "تمارين رياضية";
+                const time = row.querySelector(".sports-time").value.trim();
+
+                let text = `⚽ تمارين ${name}`;
+                if (time) text += ` - ${time}`;
+                itemsByDay[d].push(text);
+            });
+        }
+
+        days.forEach((day, index) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${day}</strong></td>
+                <td>
+                    <div class="subjects-container" id="day-container-${index}"></div>
+                    <button class="btn-add" onclick="addSubjectRow(${index})">+ إضافة مادة / درس / رياضة</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+
+            const container = document.getElementById(`day-container-${index}`);
+            
+            if (itemsByDay[day].length > 0) {
+                itemsByDay[day].forEach(itemStr => {
+                    addSubjectRow(index, itemStr);
+                });
+            } else {
+                addSubjectRow(index);
+            }
+        });
+    }
+
+    function addSubjectRow(dayIndex, customText = "") {
+        const container = document.getElementById(`day-container-${dayIndex}`);
+        const div = document.createElement("div");
+        div.className = "subject-row";
+        
+        if (customText) {
+            div.innerHTML = `
+                <input type="text" class="table-input" value="${customText}">
+                <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+            `;
+        } else {
+            div.innerHTML = `
+                ${createSubjectDropdown()}
+                <button class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+            `;
+        }
+        container.appendChild(div);
+    }
+
+    function smartAutoGenerate() {
+        const itemsByDay = {};
+        days.forEach(d => itemsByDay[d] = []);
+
+        const fixedRows = document.querySelectorAll("#fixed-lessons-list .lesson-input-row");
+        fixedRows.forEach(row => {
+            const d = row.querySelector(".lesson-day").value;
+            const name = row.querySelector(".lesson-name").value.trim();
+            const type = row.querySelector(".lesson-type").value;
+            const time = row.querySelector(".lesson-time").value.trim();
+
+            if (name) {
+                let text = `📍 درس ${name} (${type})`;
+                if (type.includes("سنتر") && time) {
+                    text += ` - ${time}`;
+                }
+                itemsByDay[d].push(text);
+            }
+        });
+
+        const hasSports = document.getElementById("has-sports-select").value === "yes";
+        if (hasSports) {
+            const sportsRows = document.querySelectorAll("#sports-list .lesson-input-row");
+            sportsRows.forEach(row => {
+                const d = row.querySelector(".sports-day").value;
+                const name = row.querySelector(".sports-name").value.trim() || "تمارين رياضية";
+                const time = row.querySelector(".sports-time").value.trim();
+
+                let text = `⚽ تمارين ${name}`;
+                if (time) text += ` - ${time}`;
+                itemsByDay[d].push(text);
+            });
+        }
+
+        days.forEach((day, index) => {
+            const container = document.getElementById(`day-container-${index}`);
+            container.innerHTML = "";
+
+            if (itemsByDay[day].length > 0) {
+                itemsByDay[day].forEach(itemStr => {
+                    addSubjectRow(index, itemStr);
+                });
+            }
+
+            const studySub = selectedSubjects[index % selectedSubjects.length];
+            const studyDiv = document.createElement("div");
+            studyDiv.className = "subject-row";
+            studyDiv.innerHTML = `${createSubjectDropdown()}<button class="btn-remove" onclick="this.parentElement.remove()">✕</button>`;
+            studyDiv.querySelector("select").value = `📚 مذاكرة ${studySub}`;
+            container.appendChild(studyDiv);
+
+            if (!hasSports && index % 2 === 0) {
+                const sportsDiv = document.createElement("div");
+                sportsDiv.className = "subject-row";
+                sportsDiv.innerHTML = `${createSubjectDropdown()}<button class="btn-remove" onclick="this.parentElement.remove()">✕</button>`;
+                sportsDiv.querySelector("select").value = "⚽ تمارين رياضية / تدريب";
+                container.appendChild(sportsDiv);
+            }
+        });
+    }
+
+    function downloadImage() {
+        const captureArea = document.getElementById("capture-area");
+        const addButtons = captureArea.querySelectorAll(".btn-add, .btn-remove");
+        
+        addButtons.forEach(btn => btn.style.display = "none");
+
+        const subjectContainers = captureArea.querySelectorAll(".subjects-container");
+        
+        subjectContainers.forEach(container => {
+            const selectsAndInputs = container.querySelectorAll("select, input");
+            const badgesWrapper = document.createElement("div");
+            badgesWrapper.className = "badges-wrapper temp-wrapper";
+            
+            let hasSubjects = false;
+            selectsAndInputs.forEach(elem => {
+                const val = elem.value;
+                if (val && !val.includes("-- اختر")) {
+                    hasSubjects = true;
+                    const badge = document.createElement("span");
+                    badge.textContent = val;
+                    
+                    if (val.includes("⚽")) {
+                        badge.className = "badge badge-sports";
+                    } else if (val.includes("📍") || val.includes("سنتر") || val.includes("أونلاين")) {
+                        badge.className = "badge badge-lesson";
+                    } else {
+                        badge.className = "badge";
+                    }
+                    badgesWrapper.appendChild(badge);
+                }
+            });
+
+            if (!hasSubjects) {
+                const emptySpan = document.createElement("span");
+                emptySpan.textContent = "راحة تامّة";
+                emptySpan.className = "empty-day";
+                badgesWrapper.appendChild(emptySpan);
+            }
+
+            container.style.display = "none";
+            container.parentNode.appendChild(badgesWrapper);
+        });
+
+        html2canvas(captureArea, { scale: 2 }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = "جدول_البكالوريا_الذكي.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+
+            addButtons.forEach(btn => btn.style.display = "");
+            subjectContainers.forEach(container => {
+                container.style.display = "flex";
+                const tempWrapper = container.parentNode.querySelector(".temp-wrapper");
+                if (tempWrapper) tempWrapper.remove();
+            });
+        });
+    }
+
+    function resetForm() {
+        document.getElementById("step-2").classList.add("hidden");
+        document.getElementById("step-1").classList.remove("hidden");
+    }
+</script>
+</body>
+</html>
